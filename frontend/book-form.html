@@ -1,0 +1,81 @@
+﻿<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Create/Update Book</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script>
+    const API = 'http://localhost:5188/api'; // matches your API run command
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+
+    function loadAuthorsAndCategories() {
+      return Promise.all([
+        $.getJSON(`${API}/authors`),
+        $.getJSON(`${API}/categories`)
+      ]).then(([authors, cats]) => {
+        const aSel = $('#authorId');
+        const cSel = $('#categoryId');
+        authors.forEach(a => aSel.append(`<option value="${a.id}">${a.firstName} ${a.lastName}</option>`));
+        cats.forEach(c => cSel.append(`<option value="${c.id}">${c.name}</option>`));
+      });
+    }
+
+    function showMessage(text, ok=true){
+      $('#messages').text(text).attr('class', ok ? 'ok' : 'err');
+    }
+
+    $(async function(){
+      try {
+        await loadAuthorsAndCategories();
+        if (id) {
+          const b = await $.getJSON(`${API}/books/${id}`);
+          $('#title').val(b.title);
+          $('#description').val(b.description || '');
+          $('#year').val(b.year);
+          $('#authorId').val(b.authorId);
+          if (b.categoryId) $('#categoryId').val(b.categoryId);
+          $('#formTitle').text('Update Book');
+        }
+      } catch (e){ showMessage('Failed to load form data', false); }
+
+      $('#bookForm').on('submit', async function(ev){
+        ev.preventDefault();
+        const payload = {
+          title: $('#title').val(),
+          description: $('#description').val(),
+          year: parseInt($('#year').val(), 10),
+          authorId: parseInt($('#authorId').val(), 10),
+          categoryId: $('#categoryId').val() ? parseInt($('#categoryId').val(), 10) : null
+        };
+        try{
+          if (id){
+            await $.ajax({ url: `${API}/books/${id}`, method: 'PUT', data: JSON.stringify(payload), contentType: 'application/json' });
+            showMessage('Book updated.');
+          } else {
+            await $.ajax({ url: `${API}/books`, method: 'POST', data: JSON.stringify(payload), contentType: 'application/json' });
+            showMessage('Book created.');
+            this.reset();
+          }
+        } catch(e){ showMessage('Save failed: ' + (e.responseJSON?.title || e.statusText), false); }
+      });
+    });
+  </script>
+</head>
+<body>
+  <main>
+    <h1 id="formTitle">Create Book</h1>
+    <div id="messages"></div>
+    <form id="bookForm">
+      <label>Title<input id="title" required maxlength="200"></label>
+      <label>Description<textarea id="description" maxlength="2000"></textarea></label>
+      <label>Year<input id="year" type="number" min="0" max="9999" required></label>
+      <label>Author<select id="authorId" required></select></label>
+      <label>Category<select id="categoryId"><option value="">(none)</option></select></label>
+      <button type="submit">Save</button>
+      <a href="index.html">Back</a>
+    </form>
+  </main>
+</body>
+</html>

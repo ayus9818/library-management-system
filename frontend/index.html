@@ -1,0 +1,31 @@
+﻿<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Library – Books</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Books</h1>
+    <div id="messages"></div>
+
+    <div class="toolbar">
+      <input id="search" type="text" placeholder="Search title/description" />
+      <button id="btnSearch">Search</button>
+      <a href="book-form.html">Add Book</a>
+    </div>
+
+    <table id="booksTable">
+      <thead>
+        <tr>
+          <th>Title</th><th>Author</th><th>Year</th><th>Category</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </main>
+</body>
+</html>
